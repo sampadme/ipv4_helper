@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPv4 Tool</title>
+<style>
+/* Soft, eye-friendly palette */
+:root {
+    --primary: #4f8a8b;
+    --primary-light: #e0f7fa;
+    --success: #7fd8be;
+    --danger: #ffb6b9;
+    --background: #f6f9f8;
+    --card-bg: #ffffff;
+    --border: #cbe4de;
+    --text: #222b2e;
+    --muted: #7a8c8e;
+    --shadow: 0 1px 4px rgba(79,138,139,0.06);
+    --transition: background 0.2s, color 0.2s, box-shadow 0.2s, border 0.2s;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+    transition: var(--transition);
+}
+
+h1 {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 24px auto 0 auto;
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 18px 18px 16px 18px;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.input-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    background: var(--primary-light);
+    border-radius: 6px;
+    padding: 0 0 0 0;
+    margin-bottom: 0;
+    min-height: 56px;
+    width: 100%;
+    box-sizing: border-box;
+    animation: fadeInSlide 0.7s;
+    flex-direction: row;
+}
+
+@keyframes fadeInSlide {
+    from { opacity: 0; transform: translateY(-20px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+.input-group label {
+    font-weight: 500;
+    color: var(--primary);
+    margin-bottom: 0;
+    margin-right: 4px;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+}
+
+.input-group select,
+.input-group input[type="text"],
+.input-group input[type="number"] {
+    width: 200px;
+    max-width: 100%;
+    min-width: 120px;
+    height: 44px;
+    margin-right: 0;
+    margin-left: 0;
+    margin-bottom: 0;
+    margin-top: 0;
+}
+
+.input-group button {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+input, select, button {
+    padding: 0 14px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    font-size: 1rem;
+    transition: var(--transition), box-shadow 0.2s;
+    outline: none;
+    background: var(--card-bg);
+    color: var(--text);
+    min-width: 0;
+    box-sizing: border-box;
+    height: 44px;
+    display: inline-block;
+    margin: 0;
+}
+
+input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px #b2dfdb;
+}
+
+button, .show-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    min-width: 110px;
+    height: 44px;
+    padding: 0 18px;
+    font-size: 1rem;
+    border-radius: 5px;
+    transition: var(--transition), transform 0.1s, box-shadow 0.2s;
+    display: inline-block;
+    margin: 0;
+    box-shadow: 0 2px 8px rgba(79,138,139,0.08);
+    animation: btnPop 0.5s;
+}
+
+@keyframes btnPop {
+    0% { transform: scale(0.95);}
+    70% { transform: scale(1.05);}
+    100% { transform: scale(1);}
+}
+
+button:hover, button:focus, .show-btn:hover, .show-btn:focus {
+    background: #357376;
+    color: #fff;
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 4px 16px rgba(79,138,139,0.13);
+}
+
+.show-btn {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    min-width: 70px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 0.95rem;
+    margin-left: 10px;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    box-shadow: none;
+    animation: btnPop 0.5s;
+    vertical-align: middle;
+    display: inline-block;
+}
+
+.show-btn:first-child {
+    margin-left: 0;
+}
+
+.show-btn:hover, .show-btn:focus {
+    background: var(--primary);
+    color: #fff;
+}
+
+/* Flex alignment for Check/Show buttons in table */
+td[data-label="Check / Show"] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 160px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    background: var(--card-bg);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.4s;
+    transition: var(--transition);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+th, td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 0.98rem;
+    transition: var(--transition);
+}
+
+th {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+input.answer {
+    width: 100%;
+    background: #f1f5fa;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    height: 34px;
+    font-size: 0.98rem;
+    padding: 0 8px;
+}
+
+input.result {
+    width: 100%;
+    background: #e0f2f1;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: var(--transition);
+    height: 34px;
+    font-size: 0.98rem;
+    padding: 0 8px;
+}
+
+.correct {
+    background: #e3fcec !important;
+    border-color: var(--success) !important;
+    animation: correctAnim 0.3s;
+}
+
+@keyframes correctAnim {
+    0% { box-shadow: 0 0 0 0 var(--success);}
+    70% { box-shadow: 0 0 0 6px #e3fcec;}
+    100% { box-shadow: 0 0 0 0 var(--success);}
+}
+
+.wrong {
+    background: #ffeaea !important;
+    border-color: var(--danger) !important;
+    animation: wrongAnim 0.3s;
+}
+
+@keyframes wrongAnim {
+    0% { box-shadow: 0 0 0 0 var(--danger);}
+    70% { box-shadow: 0 0 0 6px #ffeaea;}
+    100% { box-shadow: 0 0 0 0 var(--danger);}
+}
+
+.random-display {
+    text-align: center;
+    margin-bottom: 6px;
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+    animation: fadeIn 0.4s;
+    transition: var(--transition);
+}
+
+.hint-icon {
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: bold;
+    margin-left: 4px;
+    font-size: 1em;
+    transition: color 0.2s, transform 0.2s;
+    vertical-align: middle;
+}
+
+.hint-icon:hover {
+    color: #357376;
+    transform: scale(1.07) rotate(5deg);
+}
+
+.hint-text {
+    display: none;
+    background-color: var(--primary-light);
+    border-left: 3px solid var(--primary);
+    padding: 5px 8px;
+    margin-top: 2px;
+    font-size: 0.95em;
+    color: var(--text);
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(79,138,139,0.07);
+    animation: fadeIn 0.3s;
+    max-width: 260px;
+    z-index: 2;
+    position: absolute;
+    transition: var(--transition);
+}
+
+.hint-text.active {
+    display: block;
+}
+
+td {
+    position: relative;
+}
+
+#score {
+    text-align: right;
+    margin-top: 8px;
+    font-size: 1.01rem;
+    color: var(--primary);
+    font-weight: 600;
+    letter-spacing: 1px;
+    animation: fadeIn 0.4s;
+    transition: var(--transition);
+}
+
+.score-top, .score-bottom {
+    text-align: right;
+    font-size: 1.01rem;
+    color: var(--primary);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    margin-top: 0;
+    animation: fadeIn 0.4s;
+    transition: var(--transition);
+}
+
+.score-top {
+    margin-bottom: 12px;
+    margin-top: 0;
+    text-align: center;
+    /* Centered below random IP */
+}
+
+.score-bottom {
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+    .container {
+        padding: 8px 1vw;
+    }
+    th, td {
+        padding: 5px 2px;
+        font-size: 0.97rem;
+    }
+}
+
+@media (max-width: 700px) {
+    .container {
+        max-width: 99vw;
+        padding: 4px 0.5vw;
+    }
+    .input-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        min-height: unset;
+        text-align: left;
+        padding: 8px 4px;
+    }
+    .input-group label,
+    .input-group select,
+    .input-group input[type="text"],
+    .input-group input[type="number"],
+    .input-group button {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+    }
+    thead tr {
+        display: none;
+    }
+    tr {
+        margin-bottom: 8px;
+        border-radius: 5px;
+        box-shadow: var(--shadow);
+        background: var(--card-bg);
+        padding: 4px 0;
+    }
+    td {
+        border: none;
+        position: relative;
+        padding-left: 48%;
+        min-height: 32px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    td:before {
+        position: absolute;
+        left: 6px;
+        top: 6px;
+        width: 45%;
+        white-space: nowrap;
+        font-weight: bold;
+        color: var(--muted);
+        font-size: 0.97em;
+        content: attr(data-label);
+    }
+    input, select, button, .show-btn {
+        font-size: 0.97rem;
+        min-width: 0;
+        width: 100%;
+        height: 34px;
+        padding: 0 8px;
+        box-sizing: border-box;
+    }
+    #score,
+    .score-top,
+    .score-bottom {
+        text-align: center;
+        margin-top: 6px;
+        margin-bottom: 6px;
+    }
+    .random-display {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 1rem;
+    }
+    .container {
+        padding: 1px 0.2vw;
+    }
+    .random-display {
+        font-size: 0.97rem;
+    }
+    input, select, button, .show-btn {
+        font-size: 0.96rem;
+        height: 30px;
+        padding: 0 6px;
+        width: 100%;
+    }
+    .input-group {
+        padding: 6px 2px;
+        gap: 8px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>IPv4 Tool</h1>
+
+    <!-- IP Selection -->
+    <div class="input-group">
+        <label for="ipType">Choose IP Type:</label>
+        <select id="ipType">
+            <option value="random">Random IP</option>
+            <option value="manual">Manual IP</option>
+        </select>
+        <input type="text" id="manualIp" placeholder="Enter IP (if manual)" disabled>
+        <input type="number" id="manualCidr" placeholder="Enter CIDR" disabled>
+        <button id="startQuizBtn">Start</button>
+    </div>
+
+    <!-- Random IP Display -->
+    <div id="randomDisplay" class="random-display"></div>
+
+    <!-- Score Display (Top, now below random IP and centered) -->
+    <div id="score-top" class="score-top" style="display:none; text-align:center;">Score: 0 / 0</div>
+
+    <!-- Quiz Table -->
+    <table id="quizTable">
+        <thead id="quizTableHead" style="display:none;">
+            <tr>
+                <th>Field</th>
+                <th>Your Answer</th>
+                <th>Correct Answer</th>
+                <th>Check / Show</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Rows generated by JS -->
+        </tbody>
+    </table>
+
+    <!-- Check All Button -->
+    <button id="checkAllBtn" style="display:none;">Check All Answers</button>
+
+    <!-- Score Display (Bottom) -->
+    <div id="score" class="score-bottom" style="display:none;">Score: 0 / 0</div>
+</div>
+
+<script>
+/* Combined JS: calculator.js, tips.js, ls.js data, quiz.js logic */
+
+/* calculator.js */
+function ipv4Calculator(ip, cidr) {
+    const octets = ip.split('.').map(Number);
+
+    // Subnet mask
+    let mask = Array(4).fill(0);
+    for(let i=0; i<4; i++){
+        if(cidr >= (i+1)*8) mask[i] = 255;
+        else if(cidr > i*8) mask[i] = 256 - Math.pow(2, 8 - (cidr - i*8));
+    }
+
+    // Network & Broadcast
+    const network = octets.map((o,i)=> o & mask[i]).join('.');
+    const broadcast = octets.map((o,i)=> (o & mask[i]) | (255-mask[i])).join('.');
+
+    // First & Last usable
+    const firstUsable = octets.slice(); firstUsable[3] += 1;
+    const lastUsable = octets.map((o,i)=> (o & mask[i]) | (255-mask[i])); lastUsable[3] -= 1;
+
+    const hostBits = 32 - cidr;
+    const totalUsable = Math.pow(2, hostBits) - 2;
+
+    // IP Class
+    const ipClass = octets[0]<128?'A':octets[0]<192?'B':octets[0]<224?'C':octets[0]<240?'D':'E';
+
+    // Scope
+    let scope = 'Public';
+    if(octets[0]===10 || (octets[0]===172 && octets[1]>=16 && octets[1]<=31) || (octets[0]===192 && octets[1]===168)) scope='Private';
+
+    // Binary representations
+    const ipBinary = octets.map(o => o.toString(2).padStart(8,'0')).join('.');
+    const maskBinary = mask.map(o => o.toString(2).padStart(8,'0')).join('.');
+    const wildcard = mask.map(o => 255-o).join('.');
+    const networkBinary = octets.map((o,i)=> (o & mask[i]).toString(2).padStart(8,'0')).join('.');
+
+    // Next subnet & increment
+    const nextSubnet = octets.slice(); nextSubnet[0] += 1; nextSubnet[1] = 0; nextSubnet[2] = 0; nextSubnet[3] = 0;
+    const subnetIncrement = `1 in the ${Math.floor(cidr/8)+1}th octet (for /${cidr})`;
+
+    const bitsBorrowed = 0;
+    const subnetsPossible = `Depends on bits borrowed (e.g., /${cidr} → /${cidr+8} → subnets)`;
+    const totalHostsNetwork = Math.pow(2, 32 - cidr);
+
+    return {
+        'IP Info': {
+            'IP Address': ip,
+            'Prefix / CIDR': '/' + cidr,
+            'IP Class': ipClass,
+            'IP Scope / Type': scope + ', Unicast',
+            'IP in Binary': ipBinary
+        },
+        'Subnet Info': {
+            'Subnet Mask': mask.join('.'),
+            'Subnet Mask in Binary': maskBinary,
+            'Wildcard Mask': wildcard,
+            'Network Bits': Math.min(cidr,8),
+            'Host Bits': hostBits,
+            'Bits Borrowed for Subnetting': bitsBorrowed,
+            'Hosts per Subnet': totalUsable
+        },
+        'Network Info': {
+            'Network Address': network,
+            'Binary Network Address': networkBinary,
+            'First Usable IP': firstUsable.join('.'),
+            'Last Usable IP': lastUsable.join('.'),
+            'Total Usable IPs': totalUsable,
+            'Broadcast Address': broadcast,
+            'Next Subnet Address': nextSubnet.join('.'),
+            'Subnet Increment': subnetIncrement,
+            'Number of Subnets Possible': subnetsPossible,
+            'Total Hosts in Network': totalHostsNetwork,
+            'CIDR Summary': ip + '/' + cidr
+        }
+    };
+}
+
+/* tips.js */
+const ipv4Tips = {
+    'IP Address': 'The IPv4 address assigned to the host. Example: 192.168.1.1',
+    'Prefix / CIDR': 'Indicates network bits. Example: /24 = 255.255.255.0',
+    'IP Class': 'Determined by first octet. A:1-126, B:128-191, C:192-223, D:224-239, E:240-254',
+    'IP Scope / Type': 'Public or Private range. Unicast, Multicast, Loopback, etc.',
+    'IP in Binary': 'Convert each octet to 8-bit binary. Example: 192 = 11000000',
+    'Subnet Mask': 'Defines network vs host bits. Example: 255.255.255.0',
+    'Subnet Mask in Binary': 'Binary form of subnet mask. Example: 255.255.255.0 = 11111111.11111111.11111111.00000000',
+    'Wildcard Mask': 'Inverse of subnet mask. Example: 255.255.255.0 → 0.0.0.255',
+    'Network Bits': 'Number of bits for network part (CIDR value)',
+    'Host Bits': 'Number of bits for host part (32 - CIDR)',
+    'Network Address': 'All host bits = 0. Identifies the network.',
+    'First Usable IP': 'Network address + 1',
+    'Last Usable IP': 'Broadcast address - 1',
+    'Total Usable IPs': '2^(host bits) - 2',
+    'Broadcast Address': 'All host bits = 1. Used to broadcast to the network.',
+    'Next Subnet Address': 'Increment network address by subnet size.',
+    'Subnet Increment': 'The increment between subnets in the octet containing subnet bits.',
+    'Number of Subnets Possible': '2^(bits borrowed)',
+    'Bits Borrowed for Subnetting': 'Extra bits taken from host portion to create subnets',
+    'Hosts per Subnet': '2^(host bits) - 2',
+    'Total Hosts in Network': '2^(32-CIDR)',
+    'Binary Network Address': 'Network address in binary form',
+    'CIDR Summary': 'Combination of network address and CIDR. Example: 192.168.1.0/24'
+};
+
+/* ls.js (tutorials and constants, kept if needed by future features) */
+const tutorials = {
+    "IP Address": `The IP address identifies a device on a network.
+Example: 192.168.1.10`,
+    "Prefix / CIDR": `CIDR (Classless Inter-Domain Routing) indicates how many bits are for the network.
+Example: /24 means 24 bits for network and 8 bits for hosts.`,
+    "IP Class": `Class A: 1-127 | Class B: 128-191 | Class C: 192-223 | Class D: 224-239 | Class E: 240-255`,
+    "IP Scope / Type": `Indicates whether the IP is Public, Private, Unicast, Multicast, etc.
+Private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`,
+    "IP in Binary": `Binary representation of IP.
+Example: 192.168.1.10 → 11000000.10101000.00000001.00001010`,
+    "Subnet Mask": `Separates network and host portions.
+Example: /24 → 255.255.255.0`,
+    "Subnet Mask in Binary": `Binary format of subnet mask.
+Example: 255.255.255.0 → 11111111.11111111.11111111.00000000`,
+    "Wildcard Mask": `Inverse of subnet mask, used in ACLs.
+Example: 255.255.255.0 → 0.0.0.255`,
+    "Network Bits": `Number of bits reserved for network.
+Example: /24 → 24 bits`,
+    "Host Bits": `Number of bits reserved for host.
+Example: /24 → 8 bits, so 2^8-2 = 254 usable hosts`,
+    "Network Address": `First address of subnet (all host bits = 0).
+Example: 192.168.1.0/24 → 192.168.1.0`,
+    "Binary Network Address": `Binary representation of network address.
+Example: 192.168.1.0 → 11000000.10101000.00000001.00000000`,
+    "First Usable IP": `First assignable host address.
+Network + 1 → 192.168.1.1`,
+    "Last Usable IP": `Last assignable host address.
+Broadcast - 1 → 192.168.1.254`,
+    "Total Usable IPs": `Total assignable host addresses in subnet.
+Formula: 2^hostBits - 2`,
+    "Broadcast Address": `Last address in subnet, used to reach all hosts.
+Example: 192.168.1.255`,
+    "Next Subnet Address": `The first IP of the next subnet.
+Example: 192.168.2.0 after 192.168.1.0/24`,
+    "Subnet Increment": `Which octet increments to reach next subnet.
+Example: /24 → increment 3rd octet by 1`,
+    "Number of Subnets Possible": `Depends on bits borrowed.
+Example: Borrow 2 bits → 4 subnets`,
+    "Bits Borrowed for Subnetting": `Extra bits taken from host portion to create subnets.`,
+    "Hosts per Subnet": `Number of hosts that can be assigned per subnet.
+Formula: 2^hostBits - 2`,
+    "Total Hosts in Network": `All addresses including network & broadcast.
+Formula: 2^(32-cidr)`,
+    "CIDR Summary": `IP and mask in CIDR format.
+Example: 192.168.1.0/24`
+};
+
+const IP_TYPES = {
+    PUBLIC: "Public",
+    PRIVATE: "Private",
+    MULTICAST: "Multicast",
+    UNICAST: "Unicast",
+    LOOPBACK: "Loopback",
+    LINKLOCAL: "Link-Local",
+    EXPERIMENTAL: "Experimental"
+};
+
+const QUIZ_FIELDS_ORDER = [
+    "IP Address",
+    "Prefix / CIDR",
+    "IP Class",
+    "IP Scope / Type",
+    "IP in Binary",
+    "Subnet Mask",
+    "Subnet Mask in Binary",
+    "Wildcard Mask",
+    "Network Bits",
+    "Host Bits",
+    "Network Address",
+    "Binary Network Address",
+    "First Usable IP",
+    "Last Usable IP",
+    "Total Usable IPs",
+    "Broadcast Address",
+    "Next Subnet Address",
+    "Subnet Increment",
+    "Number of Subnets Possible",
+    "Bits Borrowed for Subnetting",
+    "Hosts per Subnet",
+    "Total Hosts in Network",
+    "CIDR Summary"
+];
+
+/* quiz.js */
+document.getElementById('ipType').addEventListener('change', function() {
+    const manual = this.value === 'manual';
+    document.getElementById('manualIp').disabled = !manual;
+    document.getElementById('manualCidr').disabled = !manual;
+});
+
+document.getElementById('startQuizBtn').addEventListener('click', generateQuiz);
+document.getElementById('checkAllBtn').addEventListener('click', checkAllAnswers);
+
+// Generate random IP
+function randomIp() {
+    return `${Math.floor(Math.random()*223)+1}.${Math.floor(Math.random()*256)}.${Math.floor(Math.random()*256)}.${Math.floor(Math.random()*256)}`;
+}
+
+// Generate quiz table
+function generateQuiz() {
+    const type = document.getElementById('ipType').value;
+    let ip, cidr;
+
+    if (type === 'random') {
+        ip = randomIp();
+        cidr = Math.floor(Math.random() * (30 - 8 + 1)) + 8;
+        document.getElementById('randomDisplay').innerText = `Random IP: ${ip}/${cidr}`;
+    } else {
+        ip = document.getElementById('manualIp').value;
+        cidr = parseInt(document.getElementById('manualCidr').value);
+        document.getElementById('randomDisplay').innerText = '';
+        if (!ip || isNaN(cidr)) return alert('Enter valid IP and CIDR');
+    }
+
+    window.quizData = ipv4Calculator(ip, cidr);
+
+    const tbody = document.querySelector('#quizTable tbody');
+    tbody.innerHTML = '';
+
+    for (const section in window.quizData) {
+        for (const key in window.quizData[section]) {
+            const row = document.createElement('tr');
+            // Animation for row appearance
+            row.style.opacity = 0;
+            setTimeout(() => { row.style.transition = "opacity 0.7s"; row.style.opacity = 1; }, 60);
+
+            // Field name with hint icon (ℹ) inline
+            const fieldCell = document.createElement('td');
+            fieldCell.setAttribute('data-label', 'Field');
+            fieldCell.style.whiteSpace = 'nowrap';
+            fieldCell.style.position = 'relative';
+
+            // Field label
+            const fieldLabel = document.createElement('span');
+            fieldLabel.innerText = key;
+
+            // Hint icon
+            const hintIcon = document.createElement('span');
+            hintIcon.innerText = ' ℹ';
+            hintIcon.className = 'hint-icon';
+            hintIcon.style.cursor = 'pointer';
+
+            // Hint text popup
+            const hintText = document.createElement('div');
+            hintText.className = 'hint-text';
+            hintText.innerText = ipv4Tips[key] || 'No tutorial available';
+
+            hintIcon.onclick = function(e) {
+                // Hide all other hints
+                document.querySelectorAll('.hint-text.active').forEach(el => {
+                    if (el !== hintText) el.classList.remove('active');
+                });
+                hintText.classList.toggle('active');
+                e.stopPropagation();
+            };
+
+            fieldCell.appendChild(fieldLabel);
+            fieldCell.appendChild(hintIcon);
+            fieldCell.appendChild(hintText);
+
+            // User input
+            const inputCell = document.createElement('td');
+            inputCell.setAttribute('data-label', 'Your Answer');
+            const input = document.createElement('input');
+            input.className = 'answer';
+            input.dataset.correct = window.quizData[section][key];
+            inputCell.appendChild(input);
+
+            // Correct answer display
+            const resultCell = document.createElement('td');
+            resultCell.setAttribute('data-label', 'Correct Answer');
+            const resultInput = document.createElement('input');
+            resultInput.className = 'result';
+            resultInput.readOnly = true;
+            resultCell.appendChild(resultInput);
+
+            // Check / Show buttons
+            const checkCell = document.createElement('td');
+            checkCell.setAttribute('data-label', 'Check / Show');
+            const btnFlex = document.createElement('div');
+            btnFlex.style.display = 'flex';
+            btnFlex.style.alignItems = 'center';
+            btnFlex.style.gap = '10px';
+
+            const checkBtn = document.createElement('button');
+            checkBtn.innerText = 'Check';
+            checkBtn.className = 'show-btn';
+            checkBtn.onclick = function() {
+                if (input.value.trim() === input.dataset.correct) {
+                    input.classList.add('correct'); input.classList.remove('wrong');
+                } else {
+                    input.classList.add('wrong'); input.classList.remove('correct');
+                }
+                input.disabled = true;
+                resultInput.value = input.dataset.correct;
+                updateScore();
+            };
+
+            const showBtn = document.createElement('button');
+            showBtn.innerText = 'Show';
+            showBtn.className = 'show-btn';
+            showBtn.onclick = function() {
+                input.classList.add('wrong'); input.classList.remove('correct');
+                input.disabled = true;
+                resultInput.value = input.dataset.correct;
+                updateScore();
+            };
+
+            btnFlex.appendChild(checkBtn);
+            btnFlex.appendChild(showBtn);
+            checkCell.appendChild(btnFlex);
+
+            // Append row: field (with hint), input, result, check/show
+            row.appendChild(fieldCell);
+            row.appendChild(inputCell);
+            row.appendChild(resultCell);
+            row.appendChild(checkCell);
+            tbody.appendChild(row);
+        }
+    }
+    // Hide hints when clicking outside
+    document.body.onclick = function() {
+        document.querySelectorAll('.hint-text.active').forEach(el => el.classList.remove('active'));
+    };
+    updateScore();
+}
+
+// Check all answers
+function checkAllAnswers() {
+    const inputs = document.querySelectorAll('input.answer');
+    inputs.forEach(input => {
+        if (!input.disabled) {
+            const resultInput = input.parentElement.nextSibling.firstChild;
+            if (input.value.trim() === input.dataset.correct) {
+                input.classList.add('correct'); input.classList.remove('wrong');
+            } else {
+                input.classList.add('wrong'); input.classList.remove('correct');
+            }
+            input.disabled = true;
+            resultInput.value = input.dataset.correct;
+        }
+    });
+    updateScore();
+}
+
+// Update live score
+function updateScore() {
+    const inputs = document.querySelectorAll('input.answer');
+    let correctCount = 0;
+    let total = 0;
+    inputs.forEach(input => {
+        if (input.disabled) {
+            total++;
+            if (input.classList.contains('correct')) correctCount++;
+        }
+    });
+    const scoreText = `Score: ${correctCount} / ${total}`;
+    document.getElementById('score').innerText = scoreText;
+    const scoreTop = document.getElementById('score-top');
+    if (scoreTop) scoreTop.innerText = scoreText;
+}
+
+/* Small UI glue (was inline in original index.html) */
+/* Show "Check All Answers", scores, and table header after quiz starts */
+document.getElementById('startQuizBtn').addEventListener('click', function() {
+    document.getElementById('checkAllBtn').style.display = '';
+    document.getElementById('score-top').style.display = '';
+    document.getElementById('score').style.display = '';
+    document.getElementById('quizTableHead').style.display = '';
+});
+
+// Keep top and bottom score in sync
+function syncScoreDisplays() {
+    var score = document.getElementById('score').innerText;
+    document.getElementById('score-top').innerText = score;
+}
+const origUpdateScore = window.updateScore;
+window.updateScore = function() {
+    origUpdateScore();
+    syncScoreDisplays();
+};
+// Initial sync
+syncScoreDisplays();
+</script>
+</body>
+</html>
